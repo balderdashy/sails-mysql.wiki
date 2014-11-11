@@ -18,7 +18,7 @@ Since transactions aren’t supported in waterline yet, this code can act as a s
 
     connection.connect();
     connection.query(
-     
+      //assume that newId and oldId have been properly validated/sanitized
       'START TRANSACTION;' +
       'UPDATE employees SET id="' + newId + '" where id=' + oldId + ';' +
       'UPDATE remittancelineitems' +
