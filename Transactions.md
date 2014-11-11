@@ -16,40 +16,57 @@ Since transactions aren’t supported in waterline yet, this code can act as a s
       multipleStatements: true,
     });
 
-    connection.connect();
-    connection.query(
-      //assume that newId and oldId have been properly validated/sanitized
-      'START TRANSACTION;' +
-      'UPDATE employees SET id="' + newId + '" where id=' + oldId + ';' +
-      'UPDATE remittancelineitems' +
-      ' SET employee=' + newId + ', ' +
-      ' employeeId='+ newId +
-      ' where employee=' + oldId + ';' +
-      'UPDATE suspensions SET employee=' + newId + ' where employee=' + oldId + ';'
+    connection.connect(function(err) {
+      connection.query(
+        //assume that newId and oldId have been properly validated/sanitized
+        'START TRANSACTION;' +
+        'UPDATE employees SET id="' + newId + '" where id=' + oldId + ';' +
+        'UPDATE remittancelineitems' +
+        ' SET employee=' + newId + ', ' +
+        ' employeeId='+ newId +
+        ' where employee=' + oldId + ';' +
+        'UPDATE suspensions SET employee=' + newId + ' where employee=' + oldId + ';'
 
-      , function(err, rows, fields) {
-      
-        //if theres an error, rollback the transaction
-        if (err) {
-          connection.query('ROLLBACK;', function(err, rows, fields) {
-            if (err) {
-              //what else could i do here? at this stage im just assuming that 'ROLLBACK;' worked
-              //and praying it never fails
-              console.log('there was an error in transaction:', err);
-            }
-            connection.end();
-          })
-        
-        //if no error, commit the transaction
-        } else {
-          connection.query('COMMIT;', function(err, rows, fields) {
-            if (err) {
-              //what else could i do here? at this stage im just assuming that 'COMMIT;' worked
-              //and praying it never fails
-              console.log('there was an error in transaction:', err);
-            }
-            connection.end();
-          })
-        }
+        , function(err, rows, fields) {
+
+          //if theres an error, rollback the transaction
+          if (err) {
+            connection.query('ROLLBACK;', function(err, rows, fields) {
+              if (err) {
+                //doesn't really matter if there was an error here, because
+                //we're rolling back anyway?
+                console.log('there was an error in transaction:', err);
+              } else {
+                connection.end(function(err) {
+                  if (err) {
+                    //doesn't really matter if there was an error here, because
+                    //we're rolling back anyway?
+                  } else {
+                    //so we rolled back the transaction and
+                    //successfully ended the connection
+                  }
+                });
+              }
+            });
+
+          //if no error, commit the transaction
+          } else {
+            connection.query('COMMIT;', function(err, rows, fields) {
+              if (err) {
+                //if there is an error here, that means COMMIT; didn't work so the whole
+                //transaction has failed?
+                console.log('there was an error in transaction:', err);
+              } else {
+                connection.end(function(err) {
+                  if (err) {
+                    //doesn't really matter if there was an error here, because
+                    //the COMMIT; went through?
+                  } else {
+                    //everything worked as planned 100%
+                  }
+                });
+              }
+            });
+          }
+      });
     });
-
