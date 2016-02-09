@@ -13,6 +13,6 @@ In waterline / sails you can edit these options directly on the connection objec
 	        user: '[DB user]',
 	        password: '[DB password]',
 	        database: '[DB name]',
-	        **dateStrings: true**
+	        dateStrings: true
 	    }
 	}
